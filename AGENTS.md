@@ -53,13 +53,14 @@ Outputs a single `nixosConfiguration` named `nixos` targeting `x86_64-linux`.
 ### `bin/emacs-gui`
 Shell script (wrapped in nix) that:
 1. Discovers the Windows host IP via `ip route`
-2. Launches Emacs via `systemd-run --user` with the correct `DISPLAY`
+2. Applies an optional XKB variant (`emacs-gui colemak`) with `setxkbmap` -- VcXsrv falls back to US QWERTY for Colemak
+3. Launches Emacs via `systemd-run --user` with the correct `DISPLAY`
 
 ### `windows/emacs.bat` / `windows/launch-emacs.ps1` / `windows/alacritty.toml`
 Windows-side files. `launch-emacs.ps1` starts VcXsrv if not running,
-auto-detects the WSL2 gateway IP, and launches Emacs via `setsid` so it
+then runs `emacs-gui` in WSL (gateway IP as `DISPLAY`, `systemd-run --user`) so it
 survives the WSL terminal. `alacritty.toml` is deployed to
-`%APPDATA%\alacritty\alacritty.toml` and launches a WSL shell via `wsl ~`.
+`%APPDATA%\alacritty\alacritty.toml` and launches a WSL shell via `wsl.exe -d NixOS --cd ~`.
 
 ## Tech Stack
 

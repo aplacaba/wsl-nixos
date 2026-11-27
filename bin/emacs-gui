@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
-# Launch Emacs GUI via systemd-run so it survives WSL exit
-WIN_IP=$(/run/current-system/sw/bin/ip route show default | /run/current-system/sw/bin/awk '{print $3}')
-/run/current-system/sw/bin/systemd-run --user --no-block -q \
-    -E "DISPLAY=$WIN_IP:0" \
+# Launch Emacs GUI via systemd-run so it survives WSL exit.
+#
+# Usage: emacs-gui [XKB_VARIANT]
+#   XKB_VARIANT is applied to the X server with setxkbmap (layout "us"), e.g.
+#   "colemak".  VcXsrv builds its keymap from the Windows layout but doesn't
+#   know Colemak and falls back to US QWERTY, so windows/launch-emacs.ps1
+#   passes the active Windows layout through here.  No argument = plain US.
+PATH=/run/current-system/sw/bin:$PATH
+WIN_IP=$(ip route show default | awk '{print $3}')
+DISPLAY="$WIN_IP:0"
+
+setxkbmap -display "$DISPLAY" -layout us ${1:+-variant "$1"} \
+    || echo "emacs-gui: setxkbmap failed, keeping current keymap" >&2
+
+systemd-run --user --no-block -q \
+    -E "DISPLAY=$DISPLAY" \
     /run/current-system/sw/bin/emacs

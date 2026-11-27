@@ -59,6 +59,8 @@
     nodejs
     gnupg
     xauth
+    setxkbmap
+    xkbcomp
     terraform
     azure-cli
     awscli2
