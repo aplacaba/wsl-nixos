@@ -6,6 +6,11 @@
 #   "colemak".  VcXsrv builds its keymap from the Windows layout but doesn't
 #   know Colemak and falls back to US QWERTY, so windows/launch-emacs.ps1
 #   passes the active Windows layout through here.  No argument = plain US.
+#
+# Env: XCURSOR_SIZE (default 24).  VcXsrv isn't DPI-aware: Windows scales the
+#   X screen up but shows the pointer at its real pixel size (so it looks small)
+#   and crops it to 32x32.  launch-emacs.ps1 passes min(24 * DPI/96, 32) via
+#   WSLENV; Breeze has a 30px size that fits.
 PATH=/run/current-system/sw/bin:$PATH
 WIN_IP=$(ip route show default | awk '{print $3}')
 DISPLAY="$WIN_IP:0"
@@ -15,4 +20,7 @@ setxkbmap -display "$DISPLAY" -layout us ${1:+-variant "$1"} \
 
 systemd-run --user --no-block -q \
     -E "DISPLAY=$DISPLAY" \
+    -E "XCURSOR_THEME=breeze_cursors" \
+    -E "XCURSOR_SIZE=${XCURSOR_SIZE:-24}" \
+    -E "XCURSOR_PATH=/run/current-system/sw/share/icons" \
     /run/current-system/sw/bin/emacs

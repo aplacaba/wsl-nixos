@@ -66,6 +66,12 @@
     awscli2
     atuin
     (pkgs.writeShellScriptBin "emacs-gui" (builtins.readFile ./bin/emacs-gui))
+    # Breeze Dark X cursors ("breeze_cursors"), used by emacs-gui.  Copied out
+    # of kdePackages.breeze so the system doesn't keep Qt/KDE around.
+    (pkgs.runCommand "breeze-cursors" { } ''
+      mkdir -p $out/share/icons
+      cp -r ${pkgs.kdePackages.breeze}/share/icons/breeze_cursors $out/share/icons/
+    '')
   ];
 
   # Point GLib/GIO to GSettings schemas so emacs doesn't print

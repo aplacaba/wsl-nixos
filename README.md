@@ -90,6 +90,13 @@ layout gets plain US, which is right for a keyboard that remaps in firmware.
 To fix a running session by hand:
 `setxkbmap -display "$(ip route show default | awk '{print $3}'):0" -layout us -variant colemak`.
 
+**Pointer:** VcXsrv isn't DPI-aware, so with Windows display scaling the X
+pointer looks small, and Windows crops it to the cursor size a DPI-unaware app
+gets (32×32). The launcher passes `XCURSOR_SIZE` = min(24 × DPI/96, that limit)
+through `WSLENV`, and `emacs-gui` starts Emacs with the Breeze Dark cursors
+(`breeze_cursors`, copied out of `kdePackages.breeze`) at that size. Restart
+Emacs after changing Windows scaling.
+
 > **Prerequisites:**
 > - [VcXsrv](https://vcxsrv.com/) installed on Windows
 > - `.wslconfig` has `guiApplications=false` (unless using WSLg)
